@@ -1,0 +1,9 @@
+2020-07-15 00:00:13.334  INFO 1760 --- [XNIO-1 I/O-10] lavalink.server.io.SocketServer          : Connection closed from /0:0:0:0:0:0:0:1:57077 with status CloseStatus[code=1006, reason=] -- Session can be resumed within the next 60 seconds with key music-node
+2020-07-15 00:00:16.658  INFO 1760 --- [XNIO-1 task-41] l.server.io.HandshakeInterceptorImpl     : Incoming connection from /0:0:0:0:0:0:0:1:57118
+2020-07-15 00:00:16.660  INFO 1760 --- [XNIO-1 task-41] lavalink.server.io.SocketServer          : Connection successfully established from /0:0:0:0:0:0:0:1:57118
+2020-07-15 00:00:16.661  INFO 1760 --- [XNIO-1 I/O-5] lavalink.server.io.SocketServer          : {"op": "configureResuming", "key": "music-node", "timeout": 60}
+2020-07-15 00:01:13.335  INFO 1760 --- [pool-41-thread-1] lavalink.server.io.SocketContext         : Shutting down 0 playing players.
+2020-07-15 00:03:40.819  INFO 1760 --- [XNIO-1 I/O-5] lavalink.server.io.SocketServer          : Connection closed from /0:0:0:0:0:0:0:1:57118 with status CloseStatus[code=1006, reason=] -- Session can be resumed within the next 60 seconds with key music-node
+2020-07-15 00:03:43.959  INFO 1760 --- [XNIO-1 task-42] l.server.io.HandshakeInterceptorImpl     : Incoming connection from /0:0:0:0:0:0:0:1:57126
+2020-07-15 00:03:43.961  INFO 1760 --- [XNIO-1 task-42] lavalink.server.io.SocketServer          : Connection successfully established from /0:0:0:0:0:0:0:1:57126
+2020-07-15 00:03:43.962  INFO 1760 --- [XNIO-1 I/O-9] lavalink.server.io.SocketServer          : {"op": "configureResuming", "key": "music-node", "timeout": 60}
