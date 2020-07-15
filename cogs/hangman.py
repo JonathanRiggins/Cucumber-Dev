@@ -2,56 +2,13 @@ from discord.ext import commands
 from discord import Embed
 import discord
 
-HANGMAN_PICS = ['''
-  +---+
-  |   |
-      |
-      |
-      |
-      |
-=========''', '''
-  +---+
-  |   |
-  O   |
-      |
-      |
-      |
-=========''', '''
-  +---+
-  |   |
-  O   |
-  |   |
-      |
-      |
-=========''', '''
-  +---+
-  |   |
-  O   |
- /|   |
-      |
-      |
-=========''', '''
-  +---+
-  |   |
-  O   |
- /|\  |
-      |
-      |
-=========''', '''
-  +---+
-  |   |
-  O   |
- /|\  |
- /    |
-      |
-=========''', '''
-  +---+
-  |   |
-  O   |
- /|\  |
- / \  |
-      |
-=========''']
+HANGMAN_PICS = ['https://i.imgur.com/DeB35FU.png',
+ 'https://i.imgur.com/Kplmqbn.png',
+ 'https://i.imgur.com/Weoa7d8.png',
+ 'https://i.imgur.com/LXSRo2u.png',
+ 'https://i.imgur.com/YgrqT4e.png',
+ 'https://i.imgur.com/Cxpakk5.png',
+ 'https://i.imgur.com/38MCUDc.png']
 
 class Hangman(commands.Cog):
 
@@ -95,9 +52,11 @@ class Hangman(commands.Cog):
         msg = await self.bot.wait_for('message', check=check)
         await member.dm_channel.send('You\'re word is {}'.format(msg.content))
         game.word = msg.content
+        game.missedLetters = 0
         game.word_list = list(game.word)
         game.blanks = '-' * len(game.word)
         game.blanks_list = list(game.blanks)
+        game.wrong_list = []
         game.running = True
         game.wl = None
         game.gameMsg = await ctx.send(embed=self.gameEmbed(ctx))
@@ -106,13 +65,15 @@ class Hangman(commands.Cog):
         game = self.get_state(ctx.guild)
         embed = Embed()
         embed.title = 'Hangman: Guess the letters in chat'
-        embed.description = f'{HANGMAN_PICS[game.missedLetters]}'
-        embed.add_field(name = f'{"".join(self.getCorrect(ctx))}', value = f'{"".join(str(game.wrong_list))}')
+        embed.set_image(url=f'{HANGMAN_PICS[game.missedLetters]}')
+        embed.add_field(name = f'{"".join(self.getCorrect(ctx))}', value = f'{str(game.wrong_list)}')
         if game.blanks_list == game.word_list:
-            embed.title = f'CONGRATULATIONS {ctx.author.name} YOU COMPLETED THE WORD'
+            embed.title = f'Congratulations {ctx.author.name} You Complated The Word'
+            game.running = False
             return embed
         elif game.missedLetters == 6:
-            embed.title = f'WOW YOU ACTUALLY JUST LOST THE GAME FOR US {ctx.author.name}'
+            embed.title = f'Wow You Actually Lost The Game For Us {ctx.author.name}'
+            game.running = False
             return embed
         return embed
 
@@ -133,6 +94,7 @@ class Hangman(commands.Cog):
 
         if game.running == False:
             await ctx.send('Hangman needs to be running first')
+            return
 
         guess = ctx.message.content.split('guess ',1)[1]
 
