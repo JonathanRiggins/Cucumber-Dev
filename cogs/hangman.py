@@ -3,41 +3,55 @@ from discord import Embed
 import discord
 
 HANGMAN_PICS = ['''
-   +---+
-   |
-   |
-   |
-      ====''', '''
-   +---+
-   |   O
-   |
-   |
-      ====''', '''
-   +---+
-   |   O
-   |   |
-   |
-      ====''', '''
-   +---+
-   |   O
-   |  /|
-   |
-      ====''', '''
-   +---+
-   |   O
-   |  /|\
-   |
-      ====''', '''
-   +---+
-   |   O
-   |  /|\
-   |  /
-      ====''', '''
-   +---+
-   |   O
-   |  /|\
-   |  / \
-      ====''']
+  +---+
+  |   |
+      |
+      |
+      |
+      |
+=========''', '''
+  +---+
+  |   |
+  O   |
+      |
+      |
+      |
+=========''', '''
+  +---+
+  |   |
+  O   |
+  |   |
+      |
+      |
+=========''', '''
+  +---+
+  |   |
+  O   |
+ /|   |
+      |
+      |
+=========''', '''
+  +---+
+  |   |
+  O   |
+ /|\  |
+      |
+      |
+=========''', '''
+  +---+
+  |   |
+  O   |
+ /|\  |
+ /    |
+      |
+=========''', '''
+  +---+
+  |   |
+  O   |
+ /|\  |
+ / \  |
+      |
+=========''']
 
 class Hangman(commands.Cog):
 
@@ -84,7 +98,8 @@ class Hangman(commands.Cog):
         game.word_list = list(game.word)
         game.blanks = '-' * len(game.word)
         game.blanks_list = list(game.blanks)
-        game.running = 'true'
+        game.running = True
+        game.wl = None
         game.gameMsg = await ctx.send(embed=self.gameEmbed(ctx))
 
     def gameEmbed(self, ctx):
@@ -93,6 +108,12 @@ class Hangman(commands.Cog):
         embed.title = 'Hangman: Guess the letters in chat'
         embed.description = f'{HANGMAN_PICS[game.missedLetters]}'
         embed.add_field(name = f'{"".join(self.getCorrect(ctx))}', value = f'{"".join(str(game.wrong_list))}')
+        if game.blanks_list == game.word_list:
+            embed.title = f'CONGRATULATIONS {ctx.author.name} YOU COMPLETED THE WORD'
+            return embed
+        elif game.missedLetters == 6:
+            embed.title = f'WOW YOU ACTUALLY JUST LOST THE GAME FOR US {ctx.author.name}'
+            return embed
         return embed
 
     def getCorrect(self, ctx):
@@ -107,8 +128,12 @@ class Hangman(commands.Cog):
     @commands.guild_only()
     async def guess(self, ctx):
         game = self.get_state(ctx.guild)
-        if ctx.channel != game.channel and self.but.user != ctx.author:
+        if ctx.channel != game.channel and self.bot.user != ctx.author:
             return
+
+        if game.running == False:
+            await ctx.send('Hangman needs to be running first')
+
         guess = ctx.message.content.split('guess ',1)[1]
 
         if len(guess) == 1:
@@ -124,6 +149,8 @@ class Hangman(commands.Cog):
                 await ctx.send('Your dumb kid that letter isn\'t there', delete_after=5)
             else:
                 game.guessList.append(guess)
+                await ctx.message.delete(delay=2)
+                await ctx.send('Congratz you did something right in your miserable excuse for a life', delete_after=5)
                 await game.gameMsg.edit(embed=self.gameEmbed(ctx))
 
         if not len(guess) == 1:
@@ -136,13 +163,20 @@ class Hangman(commands.Cog):
                 await game.gameMsg.edit(embed=self.gameEmbed(ctx))
                 await ctx.message.delete(delay=2)
                 await ctx.send('Your dumb kid that word isn\'t there', delete_after=5)
+            else:
+                game.guessList.append(guess)
+                game.blanks_list = game.word_list
+                await ctx.message.delete(delay=2)
+                await ctx.send('Congratz you did something right in your miserable excuse for a life', delete_after=5)
+                await game.gameMsg.edit(embed=self.gameEmbed(ctx))
 
 
     @hangman.command(name='destroy')
     @commands.guild_only()
     async def hangman_destroy(self, ctx):
         game = self.get_state(ctx.guild)
-        game.running = 'false'
+        game.running = False
+        game.wl = None
         game.missedLetters = 0
         game.gameMsg = ''
         game.guessList = []
@@ -158,7 +192,8 @@ class Hangman(commands.Cog):
 class GuildState:
 
     def __init__(self):
-        self.running = 'false'
+        self.running = False
+        self.wl = None
         self.missedLetters = 0
         self.gameMsg = ''
         self.guessList = []
