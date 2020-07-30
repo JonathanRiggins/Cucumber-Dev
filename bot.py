@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-bot = commands.Bot(command_prefix="!")
+bot = commands.Bot(command_prefix="*")
 
 @bot.event
 async def on_ready():
@@ -13,4 +13,4 @@ async def on_ready():
     bot.load_extension('cogs.music')
     bot.load_extension('cogs.hangman')
 
-bot.run(os.getenv('BOT_TOKEN'))
+bot.run(os.getenv("BOT_TOKEN"))

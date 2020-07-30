@@ -65,7 +65,6 @@ class MusicCog(commands.Cog):
                 embed.description = f'[{track["info"]["title"]}]({track["info"]["uri"]})'
             else:
                 tracks = results['tracks'][0:10]
-                print(tracks)
                 i = 0
                 query_result = ''
                 # Put tracks in a string and output as an Embed to the server
